@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4eee4">
+<title>Specialty Coffee | Digital Menu</title>
+<style>
+:root{--bg:#f4eee4;--paper:#fffdf9;--ink:#30251e;--muted:#817368;--coffee:#6d4935;--line:#e7ddd0;--accent:#b58a63;--shadow:0 12px 35px rgba(57,39,25,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{padding:30px 18px 22px;text-align:center;background:linear-gradient(135deg,#e8dccb,#f8f3eb)}
+.brand-mark{width:46px;height:46px;border:1px solid var(--coffee);border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;color:var(--coffee);font-family:Georgia,serif;font-size:22px}
+h1{font-family:Georgia,serif;font-weight:500;letter-spacing:2px;font-size:clamp(27px,7vw,42px);margin:0}
+.tagline{margin:8px 0 0;color:var(--muted);font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.header-note{font-family:Georgia,serif;font-style:italic;color:#7c6552;margin:16px 0 0;font-size:15px}
+main{max-width:980px;margin:auto;padding:20px 14px 70px}
+.toolbar{display:flex;gap:10px;margin:0 auto 16px;max-width:700px}
+input,select,textarea,button{font:inherit}
+#search{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--paper);outline:none}
+.admin-btn,.primary{border:0;background:var(--coffee);color:white;padding:12px 16px;border-radius:14px;font-weight:600;cursor:pointer}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 15px;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;border:1px solid #d8c9b8;background:transparent;color:var(--coffee);border-radius:99px;padding:9px 15px;cursor:pointer;font-size:13px}
+.cat.active{background:var(--coffee);color:white;border-color:var(--coffee)}
+.section-title{font-family:Georgia,serif;font-weight:500;font-size:25px;margin:22px 2px 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:var(--paper);border:1px solid rgba(109,73,53,.08);border-radius:17px;overflow:hidden;box-shadow:var(--shadow)}
+.card img{width:100%;height:145px;object-fit:cover;background:#e8ded1;display:block}
+.card-body{padding:12px}
+.product-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.product-name{font-family:Georgia,serif;font-size:17px;line-height:1.2}
+.price{white-space:nowrap;color:var(--coffee);font-weight:700;font-size:13px}
+.desc{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0;min-height:34px}
+.unavailable{display:inline-block;margin-top:8px;color:#a34b3f;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+footer{text-align:center;color:var(--muted);font-size:11px;letter-spacing:1.5px;padding:25px}
+.empty{text-align:center;color:var(--muted);padding:35px}
+dialog{border:0;border-radius:20px;padding:0;width:min(94vw,520px);max-height:90vh;box-shadow:0 20px 70px #0004}
+dialog::backdrop{background:#21170fcc}
+.modal-head{padding:18px 20px;background:#efe5d8;display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{font:22px Georgia,serif;margin:0}
+.close{border:0;background:transparent;font-size:24px;cursor:pointer;color:var(--coffee)}
+.modal-content{padding:18px;max-height:70vh;overflow:auto}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;color:var(--muted);font-weight:700}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.secondary{border:1px solid var(--line);background:white;color:var(--coffee);padding:10px 13px;border-radius:10px;cursor:pointer}
+.danger{color:#a33;border-color:#e5c5c1}
+.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-size:13px}
+.admin-item button{padding:7px 10px}
+.notice{background:#f8f0e5;border:1px solid #ead9c4;border-radius:12px;padding:11px;font-size:12px;line-height:1.5;color:#71563f;margin-bottom:14px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card img{height:180px}.card-body{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-mark">S</div>
+  <h1>SPECIALTY COFFEE</h1>
+  <p class="tagline">Coffee • Craft • Community</p>
+  <p class="header-note">A little moment, brewed beautifully.</p>
+</header>
+<main>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search the menu..." aria-label="Search menu">
+    <button class="admin-btn" id="adminOpen">Edit menu</button>
+  </div>
+  <nav class="categories" id="categories"></nav>
+  <div id="menu"></div>
+</main>
+<footer>MADE WITH CARE · SPECIALTY COFFEE</footer>
+
+<dialog id="adminDialog">
+ <div class="modal-head"><h2>Menu editor</h2><button class="close" id="closeAdmin" aria-label="Close">×</button></div>
+ <div class="modal-content" id="adminContent"></div>
+</dialog>
+<dialog id="editDialog">
+ <div class="modal-head"><h2 id="formTitle">Add product</h2><button class="close" id="closeEdit" aria-label="Close">×</button></div>
+ <form class="modal-content" id="productForm">
+  <input type="hidden" id="productId">
+  <div class="field"><label for="pName">PRODUCT NAME</label><input id="pName" required></div>
+  <div class="field"><label for="pCategory">CATEGORY</label><select id="pCategory"></select></div>
+  <div class="field"><label for="pPrice">PRICE (EGP)</label><input id="pPrice" type="number" min="0" step="1" required></div>
+  <div class="field"><label for="pDesc">DESCRIPTION</label><textarea id="pDesc" rows="2"></textarea></div>
+  <div class="field"><label for="pImage">IMAGE URL</label><input id="pImage" type="url" placeholder="https://..."></div>
+  <div class="field"><label><input id="pAvailable" type="checkbox" checked style="width:auto"> Available</label></div>
+  <div class="actions"><button class="primary" type="submit">Save product</button><button class="secondary" type="button" id="cancelEdit">Cancel</button></div>
+ </form>
+</dialog>
+<script>
+const categoriesList=["Hot Coffee","Iced Coffee","Specialty Brew","Matcha & More","Desserts"];
+const photos={
+ espresso:"https://images.unsplash.com/photo-1510707577719-ae7c14805e76?auto=format&fit=crop&w=900&q=85",
+ cappuccino:"https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=900&q=85",
+ latte:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=85",
+ v60:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85",
+ cold:"https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=85",
+ matcha:"https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=900&q=85",
+ dessert:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85",
+ croissant:"https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=85"
+};
+const starter=[
+["Espresso","Espresso","Single shot with a rich, balanced finish.",75,photos.espresso],
+["Double Espresso","Espresso","A bold double shot of freshly extracted coffee.",95,photos.espresso],
+["Americano","Espresso","Espresso softened with hot water.",105,photos.espresso],
+["Cappuccino","Espresso","Espresso, silky milk and a delicate foam.",125,photos.cappuccino],
+["Flat White","Espresso","A smooth double shot with velvety microfoam.",135,photos.cappuccino],
+["Café Latte","Espresso","Espresso blended with steamed milk.",135,photos.latte],
+["Spanish Latte","Espresso","Espresso, milk and a touch of sweetness.",155,photos.latte],
+["Mocha","Espresso","Espresso, chocolate and steamed milk.",155,photos.latte],
+["V60","Specialty Brew","Hand-poured coffee with a clean, bright profile.",175,photos.v60],
+["Chemex","Specialty Brew","A refined pour-over with a crisp finish.",185,photos.v60],
+["French Press","Specialty Brew","Full-bodied coffee, slowly steeped.",155,photos.v60],
+["Cold Brew","Iced Coffee","Slow-steeped coffee served chilled.",155,photos.cold],
+["Iced Americano","Iced Coffee","Espresso and chilled water over ice.",115,photos.cold],
+["Iced Latte","Iced Coffee","Espresso and cold milk over ice.",145,photos.cold],
+["Iced Spanish Latte","Iced Coffee","A chilled, creamy Spanish-style latte.",165,photos.cold],
+["Matcha Latte","Matcha & More","Japanese-style matcha with silky milk.",165,photos.matcha],
+["Iced Matcha","Matcha & More","Bright matcha shaken with cold milk.",175,photos.matcha],
+["Hot Chocolate","Matcha & More","Rich chocolate blended with steamed milk.",145,photos.latte],
+["Cheesecake","Desserts","A creamy classic dessert.",165,photos.dessert],
+["Brownie","Desserts","A rich chocolate brownie.",95,photos.dessert],
+["Butter Croissant","Desserts","Flaky, buttery and freshly baked.",95,photos.croissant]
+].map((p,i)=>({id:"p"+(i+1),name:p[0],category:p[1],description:p[2],price:p[3],image:p[4],available:true}));
+let products=loadProducts(),activeCategory="Hot Coffee";
+function loadProducts(){try{const saved=localStorage.getItem("specialtyCoffeeMenu");const data=saved?JSON.parse(saved):starter.slice();return data.map(p=>({...p,category:p.category==="Espresso"?"Hot Coffee":p.category}))}catch(e){return starter.slice()}}
+function persist(){localStorage.setItem("specialtyCoffeeMenu",JSON.stringify(products))}
+const money=n=>"EGP "+Number(n).toLocaleString("en-EG");
+function renderCategories(){
+ const nav=document.getElementById("categories");nav.innerHTML="";
+ categoriesList.forEach(c=>{const b=document.createElement("button");b.className="cat"+(activeCategory===c?" active":"");b.textContent=c;b.onclick=()=>{activeCategory=c;render()};nav.appendChild(b)});
+}
+function render(){
+ renderCategories();const q=document.getElementById("search").value.toLowerCase().trim();
+ const filtered=products.filter(p=>(activeCategory==="All"||p.category===activeCategory)&&(`${p.name} ${p.description} ${p.category}`).toLowerCase().includes(q));
+ const root=document.getElementById("menu");root.innerHTML="";
+ const groups=[activeCategory];
+ groups.forEach(cat=>{
+  const items=filtered.filter(p=>p.category===cat);if(!items.length)return;
+  const section=document.createElement("section");const h=document.createElement("h2");h.className="section-title";h.textContent=cat;section.appendChild(h);
+  const grid=document.createElement("div");grid.className="grid";
+  items.forEach(p=>{
+   const card=document.createElement("article");card.className="card";
+   const img=document.createElement("img");img.src=p.image||photos.espresso;img.alt=p.name;img.loading="lazy";img.onerror=()=>{img.src=photos.espresso};
+   const body=document.createElement("div");body.className="card-body";
+   const top=document.createElement("div");top.className="product-top";
+   const name=document.createElement("div");name.className="product-name";name.textContent=p.name;
+   const price=document.createElement("div");price.className="price";price.textContent=money(p.price);
+   top.append(name,price);body.appendChild(top);
+   const desc=document.createElement("p");desc.className="desc";desc.textContent=p.description||"";body.appendChild(desc);
+   if(!p.available){const tag=document.createElement("span");tag.className="unavailable";tag.textContent="Currently unavailable";body.appendChild(tag)}
+   card.append(img,body);grid.appendChild(card);
+  });
+  section.appendChild(grid);root.appendChild(section);
+ });
+ if(!root.children.length)root.innerHTML='<div class="empty">No products found.</div>';
+}
+function adminView(){
+ const box=document.getElementById("adminContent");box.innerHTML="";
+ const note=document.createElement("div");note.className="notice";note.textContent="This standalone demo saves edits in this browser only. To publish shared changes for every customer, connect a shared database before hosting.";box.appendChild(note);
+ const add=document.createElement("button");add.className="primary";add.textContent="+ Add product";add.onclick=()=>openForm();box.appendChild(add);
+ const exportBtn=document.createElement("button");exportBtn.className="secondary";exportBtn.textContent="Export menu backup";exportBtn.style.marginLeft="8px";exportBtn.onclick=exportData;box.appendChild(exportBtn);
+ const importLabel=document.createElement("label");importLabel.className="secondary";importLabel.textContent="Import backup";importLabel.style.display="inline-block";importLabel.style.marginLeft="8px";importLabel.style.cursor="pointer";
+ const file=document.createElement("input");file.type="file";file.accept="application/json";file.hidden=true;file.onchange=importData;importLabel.appendChild(file);box.appendChild(importLabel);
+ products.forEach(p=>{
+  const row=document.createElement("div");row.className="admin-item";
+  const title=document.createElement("span");title.textContent=p.name+" · "+money(p.price);
+  const controls=document.createElement("span");
+  const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.onclick=()=>openForm(p.id);
+  const del=document.createElement("button");del.className="secondary danger";del.textContent="Delete";del.onclick=()=>{if(confirm("Delete "+p.name+"?")){products=products.filter(x=>x.id!==p.id);persist();adminView();render()}};
+  controls.append(edit,del);row.append(title,controls);box.appendChild(row);
+ });
+}
+function openForm(id){
+ const p=products.find(x=>x.id===id);document.getElementById("productForm").reset();
+ document.getElementById("productId").value=p?p.id:"";
+ document.getElementById("formTitle").textContent=p?"Edit product":"Add product";
+ document.getElementById("pName").value=p?.name||"";
+ document.getElementById("pCategory").innerHTML=categoriesList.map(c=>`<option>${c}</option>`).join("");
+ document.getElementById("pCategory").value=p?.category||"Espresso";
+ document.getElementById("pPrice").value=p?.price??"";
+ document.getElementById("pDesc").value=p?.description||"";
+ document.getElementById("pImage").value=p?.image||"";
+ document.getElementById("pAvailable").checked=p?p.available:true;
+ document.getElementById("editDialog").showModal();
+}
+document.getElementById("productForm").onsubmit=e=>{
+ e.preventDefault();const id=document.getElementById("productId").value;
+ const obj={id:id||"p"+Date.now(),name:document.getElementById("pName").value.trim(),category:document.getElementById("pCategory").value,price:Number(document.getElementById("pPrice").value),description:document.getElementById("pDesc").value.trim(),image:document.getElementById("pImage").value.trim()||photos.espresso,available:document.getElementById("pAvailable").checked};
+ if(id)products=products.map(p=>p.id===id?obj:p);else products.push(obj);
+ persist();document.getElementById("editDialog").close();render();adminView();
+};
+function exportData(){const blob=new Blob([JSON.stringify(products,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="specialty-coffee-menu-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data))throw 0;products=data;persist();render();adminView();alert("Menu backup imported.")}catch(err){alert("Invalid backup file.")}};r.readAsText(f)}
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("adminOpen").onclick=()=>{adminView();document.getElementById("adminDialog").showModal()};
+document.getElementById("closeAdmin").onclick=()=>document.getElementById("adminDialog").close();
+document.getElementById("closeEdit").onclick=()=>document.getElementById("editDialog").close();
+document.getElementById("cancelEdit").onclick=()=>document.getElementById("editDialog").close();
+render();
+</script>
+</body></html>
